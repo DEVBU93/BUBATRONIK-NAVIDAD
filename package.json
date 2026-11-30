@@ -1,0 +1,15 @@
+{
+  "name": "bubatronik-navidad",
+  "version": "1.0.0",
+  "description": "Postal Navideña - Bubatronik Radio 99.9",
+  "type": "module",
+  "scripts": {
+    "build": "echo 'Static HTML project - no build needed'"
+  },
+  "keywords": ["vercel", "analytics", "christmas"],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@vercel/analytics": "^1.1.1"
+  }
+}
