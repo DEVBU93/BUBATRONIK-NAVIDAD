@@ -6,10 +6,15 @@
   "scripts": {
     "build": "echo 'Static HTML project - no build needed'"
   },
-  "keywords": ["vercel", "analytics", "christmas"],
+  "keywords": [
+    "vercel",
+    "analytics",
+    "christmas"
+  ],
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@vercel/analytics": "^1.1.1"
+    "@vercel/analytics": "^1.1.1",
+    "@vercel/speed-insights": "^2.1.1"
   }
 }
