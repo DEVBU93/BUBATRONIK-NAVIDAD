@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+.pnpm/
+
+# Package manager lock files
+# Note: package-lock.json is committed when package.json changes
+# to ensure consistent dependency resolution
+
+# Build outputs
+dist/
+build/
+out/
+.next/
+.turbo/
+*.tsbuildinfo
+
+# Cache directories
+.vercel/
+.cache/
+.parcel-cache/
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
