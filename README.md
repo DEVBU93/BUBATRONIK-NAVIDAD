@@ -1,6 +1,6 @@
-# BUBATRONIK-NAVIDAD 🎄
+# BUBATRONIK-POSTALES 🎄
 
-Postal navideña interactiva para tod@s · Postal nadalenca per a tothom.
+Postales interactiva para tod@s · Postales per a tothom.
 Bubatronik Radio 99.9 · Feliz Navidad i Bon Nadal.
 
 ## Cómo funciona
@@ -13,7 +13,8 @@ Todo ocurre en tu navegador: la foto no se sube a ningún servidor.
 
 ## Archivos
 - `index.html`: la web.
-- `plantilla.jpg`: imagen de la plantilla (añadir al repositorio).
 
 ## Publicación
 Sitio estático: se despliega tal cual en Vercel o GitHub Pages.
+
+
