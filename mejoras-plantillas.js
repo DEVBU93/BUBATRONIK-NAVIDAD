@@ -213,6 +213,11 @@
       });
     }
 
+    /* Encuadre fácil: arrastrar, zoom y óvalo por plantilla */
+    const enc=document.createElement('script');
+    enc.src='encuadre.js';
+    document.body.appendChild(enc);
+
     update();
   });
 })();
