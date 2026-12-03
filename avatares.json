@@ -1,6 +1,11 @@
 {
- "_ayuda": "Anade plantillas con hueco transparente en 'plantillas' (ejemplo: navidad/plantilla1.jpg) o carpetas enteras en 'carpetas' (ejemplo: lobolandia/). Opciones: umbral (0-255, mas bajo = mas zonas cuentan como blanco), croma, luces (true o false).",
- "carpetas": [],
+ "_ayuda": "Anade plantillas con hueco transparente en 'plantillas' (ejemplo: navidad/plantilla1.jpg) o carpetas enteras en 'carpetas'. Modo conectado: solo la zona blanca central del ovalo. Modo todo: tambien ojos y boca blancos separados. Opciones: modo, umbral (0-255, mas bajo = mas zonas cuentan como blanco), croma, minArea, luces (true o false).",
+ "carpetas": {
+  "lobolandia/": {
+   "modo": "todo",
+   "luces": false
+  }
+ },
  "plantillas": {
   "navidad/plantilla1.jpg": {}
  }

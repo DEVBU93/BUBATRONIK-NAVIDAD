@@ -1,6 +1,8 @@
-/* BUBATRONIK Postales · Avatares con hueco transparente
-   Todo lo blanco DENTRO del óvalo se vuelve transparente y la foto de cada persona
-   se coloca detrás de la plantilla (gorro, alas, hocico, pelaje quedan por encima).
+/* BUBATRONIK Postales · Avatares con hueco transparente (v2)
+   Lo blanco DENTRO del óvalo se vuelve transparente y la foto se coloca detrás de la plantilla
+   (gorro, alas, hocico, pelaje quedan por encima).
+   modo "conectado": solo la zona blanca que sale del centro del óvalo.
+   modo "todo": también ojos y boca blancos aunque no estén unidos a la zona central.
    Se activa por plantilla o carpeta en avatares.json. Si algo falla, la web sigue como antes. */
 (function(){
   'use strict';
@@ -9,8 +11,8 @@
   }catch(e){ return; }
 
   const W=1536,H=1024;
-  const DEF={umbral:185,croma:50,luces:true};
-  let CFG={carpetas:[],plantillas:{'navidad/plantilla1.jpg':{},'plantilla1.jpg':{}}};
+  const DEF={modo:'conectado',umbral:185,croma:50,minArea:40,luces:true};
+  let CFG={carpetas:{},plantillas:{'navidad/plantilla1.jpg':{},'plantilla1.jpg':{}}};
   let mask=null,maskSrc='',maskKey='',lastBuild=0,autoOff=false;
   const reduced=()=>{
     const r=document.getElementById('reduceMotion');
@@ -21,8 +23,12 @@
     if(!src) return null;
     let o=CFG.plantillas&&CFG.plantillas[src];
     if(!o&&CFG.carpetas){
-      for(let i=0;i<CFG.carpetas.length;i++){
-        if(src.indexOf(CFG.carpetas[i])===0){ o={}; break; }
+      const c=CFG.carpetas;
+      if(Array.isArray(c)){
+        for(let i=0;i<c.length;i++){ if(src.indexOf(c[i])===0){ o={}; break; } }
+      }else{
+        const ks=Object.keys(c);
+        for(let i=0;i<ks.length;i++){ if(src.indexOf(ks[i])===0){ o=c[ks[i]]||{}; break; } }
       }
     }
     if(!o) return null;
@@ -47,25 +53,45 @@
     }
     if(!areaIn) return null;
     const q=new Int32Array(n);
-    let qs=0,qe=0;
-    for(let y=0;y<h;y++){
-      for(let x=0;x<w;x++){
-        const nx=(x+x0-cx)/(rx*0.4),ny=(y+y0-cy)/(ry*0.4);
-        if(nx*nx+ny*ny>1) continue;
-        const p=y*w+x;
-        if(white[p]&&!hole[p]){ hole[p]=1; q[qe++]=p; }
+    let total=0;
+
+    function flood(qs0,qe0){
+      let qs=qs0,qe=qe0;
+      while(qs<qe){
+        const p=q[qs++],x=p%w,y=(p-x)/w;
+        if(x>0){const m=p-1; if(white[m]&&!hole[m]){hole[m]=1;q[qe++]=m;}}
+        if(x<w-1){const m=p+1; if(white[m]&&!hole[m]){hole[m]=1;q[qe++]=m;}}
+        if(y>0){const m=p-w; if(white[m]&&!hole[m]){hole[m]=1;q[qe++]=m;}}
+        if(y<h-1){const m=p+w; if(white[m]&&!hole[m]){hole[m]=1;q[qe++]=m;}}
       }
+      return qe;
     }
-    if(!qe) return null;
-    while(qs<qe){
-      const p=q[qs++],x=p%w,y=(p-x)/w;
-      if(x>0){const m=p-1; if(white[m]&&!hole[m]){hole[m]=1;q[qe++]=m;}}
-      if(x<w-1){const m=p+1; if(white[m]&&!hole[m]){hole[m]=1;q[qe++]=m;}}
-      if(y>0){const m=p-w; if(white[m]&&!hole[m]){hole[m]=1;q[qe++]=m;}}
-      if(y<h-1){const m=p+w; if(white[m]&&!hole[m]){hole[m]=1;q[qe++]=m;}}
+
+    if(o.modo==='todo'){
+      for(let p0=0;p0<n;p0++){
+        if(!white[p0]||hole[p0]) continue;
+        hole[p0]=1; q[0]=p0;
+        const cnt=flood(0,1);
+        if(cnt>=o.minArea) total+=cnt;
+        else for(let k=0;k<cnt;k++) hole[q[k]]=0;
+      }
+    }else{
+      let qe=0;
+      for(let y=0;y<h;y++){
+        for(let x=0;x<w;x++){
+          const nx=(x+x0-cx)/(rx*0.4),ny=(y+y0-cy)/(ry*0.4);
+          if(nx*nx+ny*ny>1) continue;
+          const p=y*w+x;
+          if(white[p]&&!hole[p]){ hole[p]=1; q[qe++]=p; }
+        }
+      }
+      if(!qe) return null;
+      total=flood(0,qe);
     }
-    const ratio=qe/areaIn;
-    if(ratio<0.08||ratio>0.97) return null;
+    if(!total) return null;
+    const ratio=total/areaIn;
+    if(ratio<(o.modo==='todo'?0.01:0.08)||ratio>0.97) return null;
+
     for(let it=0;it<2;it++){
       const add=[];
       for(let y=1;y<h-1;y++){
@@ -156,7 +182,7 @@
     .catch(()=>null)
     .then(j=>{
       if(j&&typeof j==='object'){
-        CFG={carpetas:Array.isArray(j.carpetas)?j.carpetas:[],plantillas:j.plantillas||{}};
+        CFG={carpetas:j.carpetas||{},plantillas:j.plantillas||{}};
         mask=null; maskSrc='';
         try{ draw(); }catch(e){}
       }
