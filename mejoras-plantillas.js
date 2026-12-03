@@ -1,24 +1,31 @@
-/* BUBATRONIK Postales · Selector limpio, buscador, Sorpresa y ajustes plegables */
+/* BUBATRONIK Postales · Panel en 4 pasos + Retoques */
 (function(){
   'use strict';
 
   const style=document.createElement('style');
   style.textContent=`
-    .bub-details{margin:10px 0;padding:10px;border:1px solid #2f4a63;border-radius:10px;background:rgba(16,26,38,.45)}
-    .bub-details>summary{cursor:pointer;color:#ffd77a;font-weight:700;font-size:.95rem;list-style:none}
-    .bub-details[open]>summary{margin-bottom:6px}
+    .bub-step{margin:12px 0;padding:12px;border:1px solid #2f4a63;border-radius:12px;background:rgba(16,26,38,.45)}
+    .bub-step-title{margin:0 0 10px;font-size:1.08rem;color:#ffd77a;display:flex;align-items:center;gap:8px}
+    .bub-num{display:inline-flex;width:26px;height:26px;border-radius:50%;background:#c8962e;color:#101a26;align-items:center;justify-content:center;font-weight:800;font-size:.9rem}
+    .bub-step button,.bub-step .btn{min-height:44px;font-size:.95rem}
+    .bub-step input[type=text]{font-size:1.05rem;padding:12px}
+    .bub-row{display:flex;flex-wrap:wrap;gap:6px}
+    .bub-details{margin:12px 0;padding:10px;border:1px solid #2f4a63;border-radius:12px;background:rgba(16,26,38,.45)}
+    .bub-details>summary{cursor:pointer;color:#ffd77a;font-weight:700;font-size:1.02rem;list-style:none;min-height:36px;display:flex;align-items:center}
     .bub-details>summary::-webkit-details-marker{display:none}
-    .bub-details>summary::before{content:'▸ ';color:#c8962e}
-    .bub-details[open]>summary::before{content:'▾ '}
-    .bub-tpl-tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0 8px}
-    .bub-tpl-count{font-size:.78rem;color:#ffe9b8;opacity:.9;background:#2f4a63;border-radius:999px;padding:5px 9px}
-    .bub-tpl-search{flex:1 1 130px;min-width:110px;padding:8px;border:0;border-radius:8px;background:#0e1822;color:#fff6e0;border:1px solid #2f4a63}
+    .bub-details>summary::before{content:'\u25b8 ';color:#c8962e;margin-right:6px}
+    .bub-details[open]>summary::before{content:'\u25be '}
+    .bub-sub{margin:14px 0 6px;font-size:.92rem;font-weight:700;color:#ffe9b8;border-bottom:1px solid #2f4a63;padding-bottom:3px}
+    .bub-tpl-tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 8px}
+    .bub-tpl-count{font-size:.8rem;color:#ffe9b8;background:#2f4a63;border-radius:999px;padding:6px 10px}
+    .bub-tpl-search{flex:1 1 130px;min-width:110px;padding:10px;border-radius:8px;background:#0e1822;color:#fff6e0;border:1px solid #2f4a63;font-size:.95rem}
     .bub-tpl-search:focus{outline:2px solid #ffd77a;outline-offset:1px}
-    .bub-surprise{background:linear-gradient(90deg,#c8962e,#ff9d2e);color:#101a26;font-weight:800;border:0;border-radius:8px;padding:9px 12px;cursor:pointer}
-    .bub-surprise:active{transform:scale(.96)}
+    .bub-surprise{flex:1 1 100%;font-size:1.1rem!important;font-weight:800;min-height:50px!important;margin:0 0 4px!important}
     .bub-surprise.flash{animation:bubFlash .45s ease}
     @keyframes bubFlash{0%{box-shadow:0 0 0 rgba(255,215,122,.9)}50%{box-shadow:0 0 22px rgba(255,215,122,.9)}100%{box-shadow:0 0 0 rgba(255,215,122,0)}}
+    .bub-step .tpl-grid{max-height:250px}
     .bub-no-results{grid-column:1/-1;padding:12px;text-align:center;border:1px dashed #2f4a63;border-radius:8px;color:#ffe9b8;font-size:.86rem}
+    @media(prefers-reduced-motion:reduce){.bub-surprise.flash{animation:none}}
   `;
   document.head.appendChild(style);
 
@@ -27,85 +34,123 @@
     else document.addEventListener('DOMContentLoaded',fn);
   }
 
-  function findLabel(regex){
-    return Array.from(document.querySelectorAll('label')).find(l=>regex.test(l.textContent||''));
+  function step(n,title){
+    const s=document.createElement('section');
+    s.className='bub-step';
+    const h=document.createElement('h3');
+    h.className='bub-step-title';
+    const b=document.createElement('span');
+    b.className='bub-num';
+    b.textContent=n;
+    const t=document.createElement('span');
+    t.textContent=title;
+    h.appendChild(b);
+    h.appendChild(t);
+    s.appendChild(h);
+    return s;
   }
 
-  function makeDetails(title,open){
-    const d=document.createElement('details');
-    d.className='bub-details';
-    if(open) d.open=true;
-    const s=document.createElement('summary');
-    s.textContent=title;
-    d.appendChild(s);
+  function sub(text){
+    const d=document.createElement('div');
+    d.className='bub-sub';
+    d.textContent=text;
     return d;
   }
 
   ready(function(){
-    const grid=document.getElementById('tplGrid');
-    const tplLabel=findLabel(/0\.\s*Elige plantilla/i);
-    const surprise=document.getElementById('surprise');
-    if(!grid||!tplLabel) return;
+    const $=id=>document.getElementById(id);
+    const grid=$('tplGrid'), tabs=$('festTabs');
+    if(!grid||!tabs) return;
+    const panel=tabs.parentNode;
+    const surprise=$('surprise');
 
-    /* 1. Plantillas: visible pero ordenada */
-    const tplDetails=makeDetails('🖼️ Plantillas',true);
-    tplLabel.parentNode.insertBefore(tplDetails,tplLabel);
-    tplDetails.appendChild(tplLabel);
-
+    /* Paso 1: plantilla */
+    const s1=step(1,'Elige tu plantilla');
     const tools=document.createElement('div');
     tools.className='bub-tpl-tools';
-
+    if(surprise){
+      surprise.classList.add('bub-surprise');
+      surprise.textContent='🎲 ¡Sorpresa! Elige por mí';
+      tools.appendChild(surprise);
+    }
     const count=document.createElement('span');
     count.className='bub-tpl-count';
     count.textContent='Cargando plantillas…';
-
     const search=document.createElement('input');
     search.type='search';
     search.className='bub-tpl-search';
-    search.placeholder='🔍 Buscar nº de plantilla…';
+    search.placeholder='🔍 Buscar por número…';
     search.setAttribute('aria-label','Buscar plantilla por número');
     search.inputMode='numeric';
-
     tools.appendChild(count);
     tools.appendChild(search);
-    if(surprise){
-      surprise.classList.add('bub-surprise');
-      tools.appendChild(surprise);
+    s1.appendChild(tools);
+    s1.appendChild(grid);
+
+    /* Paso 2: foto */
+    const s2=step(2,'Tu foto');
+    if($('v')) s2.appendChild($('v'));
+    const row=document.createElement('div');
+    row.className='bub-row';
+    ['cam','snap'].forEach(id=>{ if($(id)) row.appendChild($(id)); });
+    const fileInput=$('file');
+    if(fileInput&&fileInput.closest('label')) row.appendChild(fileInput.closest('label'));
+    s2.appendChild(row);
+
+    /* Paso 3: nombre */
+    const s3=step(3,'¿Para quién es?');
+    if($('name')) s3.appendChild($('name'));
+
+    /* Paso 4: descarga */
+    const s4=step(4,'Descarga y comparte');
+    const actions=$('pr')?$('pr').closest('.actions'):null;
+    if(actions) s4.appendChild(actions);
+
+    /* Cajon unico: Retoques */
+    const det=document.createElement('details');
+    det.className='bub-details';
+    const sum=document.createElement('summary');
+    sum.textContent='🛠️ Retoques (opcional)';
+    det.appendChild(sum);
+
+    det.appendChild(sub('✨ Efectos animados'));
+    ['fxBox','fxClear'].forEach(id=>{ if($(id)) det.appendChild($(id)); });
+    const fxNote=panel.querySelector('.fx-note');
+    if(fxNote) det.appendChild(fxNote);
+
+    const motion=Array.from(panel.querySelectorAll('label.motion'));
+    if(motion.length){
+      det.appendChild(sub('⚙️ Movimiento y toques'));
+      motion.forEach(l=>det.appendChild(l));
     }
 
-    tplDetails.appendChild(tools);
-    tplDetails.appendChild(grid);
-
-    /* 2. Estilos animados */
-    const fxLabel=findLabel(/✨\s*Estilos animados/i);
-    if(fxLabel){
-      const fxDetails=makeDetails('✨ Estilos animados',false);
-      fxLabel.parentNode.insertBefore(fxDetails,fxLabel);
-      fxDetails.appendChild(fxLabel);
-      let node=fxLabel.nextElementSibling;
-      while(node&&!(node.tagName==='LABEL'&&node.classList.contains('motion'))){
-        const next=node.nextElementSibling;
-        fxDetails.appendChild(node);
-        node=next;
-      }
-    }
-
-    /* 3. Opciones de escena */
-    const motionLabels=Array.from(document.querySelectorAll('label.motion'));
-    if(motionLabels.length){
-      const sceneDetails=makeDetails('⚙️ Opciones de escena',false);
-      motionLabels[0].parentNode.insertBefore(sceneDetails,motionLabels[0]);
-      motionLabels.forEach(l=>sceneDetails.appendChild(l));
-    }
-
-    /* 4. Ajuste de foto */
-    const photoBox=Array.from(document.querySelectorAll('div.photo-box')).find(d=>/🎨\s*Ajustes de foto/i.test(d.textContent||''));
+    const photoBox=$('photoStyle')?$('photoStyle').closest('.photo-box'):null;
     if(photoBox){
-      const photoDetails=makeDetails('🎨 Ajuste de foto',false);
-      photoBox.parentNode.insertBefore(photoDetails,photoBox);
-      Array.from(photoBox.childNodes).forEach(n=>photoDetails.appendChild(n));
-      photoBox.remove();
+      det.appendChild(sub('🎨 Foto'));
+      det.appendChild(photoBox);
     }
+
+    const nameDet=$('nx')?$('nx').closest('details'):null;
+    const ovalDet=$('ex')?$('ex').closest('details'):null;
+    if(nameDet||ovalDet) det.appendChild(sub('📝 Nombre y marco'));
+    if(nameDet) det.appendChild(nameDet);
+    if(ovalDet) det.appendChild(ovalDet);
+
+    if($('num')){
+      det.appendChild(sub('🔢 Número de postal'));
+      det.appendChild($('num'));
+    }
+
+    tabs.after(s1);
+    s1.after(s2);
+    s2.after(s3);
+    s3.after(s4);
+    s4.after(det);
+
+    /* Ocultar etiquetas antiguas sueltas */
+    Array.from(panel.children).forEach(el=>{
+      if(el.tagName==='LABEL') el.style.display='none';
+    });
 
     /* Buscador y contador */
     function tplNumber(el){
@@ -120,8 +165,7 @@
       const q=search.value.trim();
       let shown=0;
       cards.forEach(card=>{
-        const n=tplNumber(card);
-        const ok=!q||n===q;
+        const ok=!q||tplNumber(card)===q;
         card.style.display=ok?'':'none';
         if(ok) shown++;
       });
@@ -136,7 +180,7 @@
       }else if(empty){
         empty.remove();
       }
-      count.textContent=cards.length?shown+' de '+cards.length+' plantillas':'Cargando plantillas…';
+      count.textContent=cards.length?(q?shown+' de '+cards.length:cards.length+' plantillas'):'Cargando plantillas…';
     }
 
     search.addEventListener('input',update);
