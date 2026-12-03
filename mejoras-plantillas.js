@@ -1,4 +1,4 @@
-/* BUBATRONIK Postales · Panel en 4 pasos + Retoques */
+/* BUBATRONIK Postales · Panel en 4 pasos + Retoques + Retoque fácil */
 (function(){
   'use strict';
 
@@ -10,7 +10,7 @@
     .bub-step button,.bub-step .btn{min-height:44px;font-size:.95rem}
     .bub-step input[type=text]{font-size:1.05rem;padding:12px}
     .bub-row{display:flex;flex-wrap:wrap;gap:6px}
-    .bub-details{margin:12px 0;padding:10px;border:1px solid #2f4a63;border-radius:12px;background:rgba(16,26,38,.45)}
+    .bub-details{margin:12px 0;padding:10px;border:1px solid #2f4a63;border-radius:12px;background:rgba(16,26,38,.45);scroll-margin-top:42vh}
     .bub-details>summary{cursor:pointer;color:#ffd77a;font-weight:700;font-size:1.02rem;list-style:none;min-height:36px;display:flex;align-items:center}
     .bub-details>summary::-webkit-details-marker{display:none}
     .bub-details>summary::before{content:'\u25b8 ';color:#c8962e;margin-right:6px}
@@ -25,7 +25,14 @@
     @keyframes bubFlash{0%{box-shadow:0 0 0 rgba(255,215,122,.9)}50%{box-shadow:0 0 22px rgba(255,215,122,.9)}100%{box-shadow:0 0 0 rgba(255,215,122,0)}}
     .bub-step .tpl-grid{max-height:250px}
     .bub-no-results{grid-column:1/-1;padding:12px;text-align:center;border:1px dashed #2f4a63;border-radius:8px;color:#ffe9b8;font-size:.86rem}
+    .stage canvas{display:block;width:auto;max-width:100%;max-height:calc(100vh - 24px);margin:0 auto}
+    @media(min-width:901px){.stage{position:sticky;top:10px;align-self:flex-start}}
+    @media(max-width:900px){
+      .stage{order:-1;position:sticky;top:0;z-index:30;background:#101a26;padding:6px 0;flex:0 0 100%;max-width:100%}
+      .stage canvas{max-height:36vh}
+    }
     @media(prefers-reduced-motion:reduce){.bub-surprise.flash{animation:none}}
+    @media print{.stage{position:static}}
   `;
   document.head.appendChild(style);
 
@@ -95,6 +102,11 @@
     ['cam','snap'].forEach(id=>{ if($(id)) row.appendChild($(id)); });
     const fileInput=$('file');
     if(fileInput&&fileInput.closest('label')) row.appendChild(fileInput.closest('label'));
+    const retocar=document.createElement('button');
+    retocar.type='button';
+    retocar.className='sec';
+    retocar.textContent='🎨 Retocar mi foto';
+    row.appendChild(retocar);
     s2.appendChild(row);
 
     /* Paso 3: nombre */
@@ -146,6 +158,11 @@
     s2.after(s3);
     s3.after(s4);
     s4.after(det);
+
+    retocar.addEventListener('click',()=>{
+      det.open=true;
+      det.scrollIntoView({behavior:'smooth',block:'start'});
+    });
 
     /* Ocultar etiquetas antiguas sueltas */
     Array.from(panel.children).forEach(el=>{
