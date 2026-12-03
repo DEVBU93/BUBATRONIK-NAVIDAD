@@ -238,10 +238,17 @@
       });
     }
 
-    /* Encuadre fácil: arrastrar, zoom y óvalo por plantilla */
-    const enc=document.createElement('script');
-    enc.src='encuadre.js';
-    document.body.appendChild(enc);
+    /* Módulos extra: la lista está en modulos.json */
+    const loadList=list=>list.reduce((p,src)=>p.then(()=>new Promise(res=>{
+      const s=document.createElement('script');
+      s.src=src;
+      s.onload=s.onerror=res;
+      document.body.appendChild(s);
+    })),Promise.resolve());
+    fetch('modulos.json',{cache:'no-cache'})
+      .then(r=>r.ok?r.json():null)
+      .catch(()=>null)
+      .then(j=>loadList((j&&j.scripts)||['encuadre.js']));
 
     update();
     sync();
