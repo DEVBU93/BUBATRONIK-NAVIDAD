@@ -1,4 +1,4 @@
-/* BUBATRONIK Postales · Panel en 4 pasos + Retoques + Retoque fácil */
+/* BUBATRONIK Postales · Panel en 4 pasos + Retoques + Retoque fácil + plantillas ocultas */
 (function(){
   'use strict';
 
@@ -15,12 +15,14 @@
     .bub-details>summary::-webkit-details-marker{display:none}
     .bub-details>summary::before{content:'\u25b8 ';color:#c8962e;margin-right:6px}
     .bub-details[open]>summary::before{content:'\u25be '}
+    .bub-more{margin:6px 0 0}
+    .bub-cur{display:block;margin:4px 0 6px;font-size:.92rem;color:#bff9ff}
     .bub-sub{margin:14px 0 6px;font-size:.92rem;font-weight:700;color:#ffe9b8;border-bottom:1px solid #2f4a63;padding-bottom:3px}
     .bub-tpl-tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 8px}
     .bub-tpl-count{font-size:.8rem;color:#ffe9b8;background:#2f4a63;border-radius:999px;padding:6px 10px}
     .bub-tpl-search{flex:1 1 130px;min-width:110px;padding:10px;border-radius:8px;background:#0e1822;color:#fff6e0;border:1px solid #2f4a63;font-size:.95rem}
     .bub-tpl-search:focus{outline:2px solid #ffd77a;outline-offset:1px}
-    .bub-surprise{flex:1 1 100%;font-size:1.1rem!important;font-weight:800;min-height:50px!important;margin:0 0 4px!important}
+    .bub-step>.bub-surprise{display:block;width:100%;font-size:1.1rem!important;font-weight:800;min-height:50px!important;margin:0 0 4px!important}
     .bub-surprise.flash{animation:bubFlash .45s ease}
     @keyframes bubFlash{0%{box-shadow:0 0 0 rgba(255,215,122,.9)}50%{box-shadow:0 0 22px rgba(255,215,122,.9)}100%{box-shadow:0 0 0 rgba(255,215,122,0)}}
     .bub-step .tpl-grid{max-height:250px}
@@ -71,15 +73,25 @@
     const panel=tabs.parentNode;
     const surprise=$('surprise');
 
-    /* Paso 1: plantilla */
+    /* Paso 1: Sorpresa a la vista y plantillas ocultas */
     const s1=step(1,'Elige tu plantilla');
-    const tools=document.createElement('div');
-    tools.className='bub-tpl-tools';
     if(surprise){
       surprise.classList.add('bub-surprise');
       surprise.textContent='🎲 ¡Sorpresa! Elige por mí';
-      tools.appendChild(surprise);
+      s1.appendChild(surprise);
     }
+    const cur=document.createElement('span');
+    cur.className='bub-cur';
+    s1.appendChild(cur);
+
+    const more=document.createElement('details');
+    more.className='bub-details bub-more';
+    const moreSum=document.createElement('summary');
+    moreSum.textContent='🖼️ Ver todas las plantillas';
+    more.appendChild(moreSum);
+
+    const tools=document.createElement('div');
+    tools.className='bub-tpl-tools';
     const count=document.createElement('span');
     count.className='bub-tpl-count';
     count.textContent='Cargando plantillas…';
@@ -91,8 +103,9 @@
     search.inputMode='numeric';
     tools.appendChild(count);
     tools.appendChild(search);
-    s1.appendChild(tools);
-    s1.appendChild(grid);
+    more.appendChild(tools);
+    more.appendChild(grid);
+    s1.appendChild(more);
 
     /* Paso 2: foto */
     const s2=step(2,'Tu foto');
@@ -198,10 +211,22 @@
         empty.remove();
       }
       count.textContent=cards.length?(q?shown+' de '+cards.length:cards.length+' plantillas'):'Cargando plantillas…';
+      moreSum.textContent='🖼️ Ver todas las plantillas'+(cards.length?' ('+cards.length+')':'');
     }
 
     search.addEventListener('input',update);
     new MutationObserver(update).observe(grid,{childList:true,subtree:false});
+
+    /* Plantilla elegida: línea resumen y cierre automático del cajón */
+    let lastNum='';
+    function sync(){
+      const act=grid.querySelector('.tpl-thumb.active');
+      const num=act?tplNumber(act):'';
+      cur.textContent=num?'✅ Plantilla elegida: nº '+num:'';
+      if(num&&num!==lastNum&&more.open) more.open=false;
+      lastNum=num;
+    }
+    new MutationObserver(sync).observe(grid,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
 
     if(surprise){
       surprise.addEventListener('click',()=>{
@@ -219,5 +244,6 @@
     document.body.appendChild(enc);
 
     update();
+    sync();
   });
 })();
