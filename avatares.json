@@ -1,0 +1,7 @@
+{
+ "_ayuda": "Anade plantillas con hueco transparente en 'plantillas' (ejemplo: navidad/plantilla1.jpg) o carpetas enteras en 'carpetas' (ejemplo: lobolandia/). Opciones: umbral (0-255, mas bajo = mas zonas cuentan como blanco), croma, luces (true o false).",
+ "carpetas": [],
+ "plantillas": {
+  "navidad/plantilla1.jpg": {}
+ }
+}
